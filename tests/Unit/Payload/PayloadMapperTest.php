@@ -106,7 +106,7 @@ final class PayloadMapperTest extends TestCase
         yield 'inverted range' => [
             'fromDate=2026-08-07&toDate=2026-08-01',
             'query/toDate',
-            Response::HTTP_BAD_REQUEST,
+            Response::HTTP_UNPROCESSABLE_ENTITY,
         ];
         yield 'array instead of scalar not restored by fallback' => [
             'sortBy%5B%5D=id&sortBy%5B%5D=email',

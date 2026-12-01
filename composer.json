@@ -5,7 +5,7 @@
     "license": "MIT",
     "minimum-stability": "stable",
     "prefer-stable": true,
-    "version": "1.2.1",
+    "version": "1.3.0",
     "authors": [
         {
             "name": "Maxim Lahoiski",
@@ -28,6 +28,7 @@
     },
     "require-dev": {
         "smi2/phpclickhouse": "^1.6 || ^1.26",
+        "sentry/sentry": "^4.0",
         "friendsofphp/php-cs-fixer": "^3.95",
         "phpunit/phpunit": "^13.0",
         "squizlabs/php_codesniffer": "^4.0",
@@ -36,7 +37,8 @@
         "rector/rector": "^2.6"
     },
     "suggest": {
-        "smi2/phpclickhouse": "Required to use Leads\\Core\\Pagination\\ClickHousePagination (^1.6 || ^1.26)"
+        "smi2/phpclickhouse": "Required to use Leads\\Core\\Pagination\\ClickHousePagination (^1.6 || ^1.26)",
+        "sentry/sentry-symfony": "Client errors (Leads\\Core\\Exception\\ClientError) are kept out of Sentry automatically"
     },
     "autoload": {
         "psr-4": {

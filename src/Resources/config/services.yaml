@@ -10,11 +10,13 @@ services:
             - '../../DependencyInjection/'
             - '../../Pagination/'
             - '../../Exception/'
+            - '../../Sentry/'
             - '../../Payload/Attribute/'
             - '../../Payload/Cast/Decorator/'
             - '../../Payload/Plan/{PayloadPlan.php,PropertyPlan.php}'
             - '../../Payload/Error/{Reason.php,Violation.php,ViolationList.php,PropertyPathConverter.php}'
             - '../../Payload/Error/*Exception.php'
+            - '../../Validator/ApiValidationException.php'
             - '../../Payload/{RawValue.php,Result.php,RequestContext.php}'
 
     Leads\Core\Payload\Cast\CasterRegistry:

@@ -107,7 +107,7 @@ final class PayloadMapperNestedTest extends TestCase
             ]);
         } catch (PayloadViolationException $payloadViolationException) {
             $violation = $payloadViolationException->getViolations()->all()[0];
-            $this->assertSame(Response::HTTP_BAD_REQUEST, $payloadViolationException->getStatusCode());
+            $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $payloadViolationException->getStatusCode());
             $this->assertSame('body/items/0/quantity', $violation->pointer);
 
             return;

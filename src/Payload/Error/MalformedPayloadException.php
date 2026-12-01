@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Leads\Core\Payload\Error;
 
+use Leads\Core\Exception\ClientError;
 use Symfony\Component\HttpFoundation\Response;
 
-final class MalformedPayloadException extends \RuntimeException implements HttpProblemException
+final class MalformedPayloadException extends \RuntimeException implements HttpProblemException, ClientError
 {
     public function __construct(
         private readonly string $detail = 'Request body is not valid JSON.',
