@@ -73,6 +73,53 @@ Misconfiguration (missing source attribute, unsupported type, nested constraints
 
 Errors are reported per field with JSON-pointer-style paths (`body/items/0/quantity`, `query/limit`): casting failures throw a 400, validator violations a 422, plus 413 for oversized and 400 for malformed bodies. All of these implement `Leads\Core\Payload\Error\HttpProblemException`, and the bundled `PayloadExceptionListener` turns them into RFC 9457 `application/problem+json` responses automatically. `StateConflictException` (409) is available for domain-level conflicts in the same format.
 
+> **Upgrading to 1.3.0:** validator violations now return `422` instead of `400`. Clients that check for `400` to detect invalid input must also accept `422`. Casting failures and malformed bodies still return `400`.
+>
+> Also in 1.3.0: `EntityNotFoundException`, `UserNotFoundException`, `AccessDeniedException` and `ApiValidationException` now get a problem+json response (404 / 404 / 403 / 422) when no project subscriber sets one — previously a 500. Project subscribers that set a response for them keep working unchanged, unless they are registered with a priority below `-100`.
+
+### Default handling: response, logs, Sentry
+
+`PayloadExceptionListener` is a **fallback**: it listens to `kernel.exception` with priority `-100` — after your own subscribers, before Symfony renders its error page — and answers any `HttpProblemException` with `application/problem+json`. It does not stop the event before that point, so logging, the profiler and your subscribers run as usual.
+
+- **No subscriber of your own** — the client gets the problem+json response with the exception's status. This also covers `EntityNotFoundException` / `UserNotFoundException` (404), `AccessDeniedException` (403) and `ApiValidationException` (422), which implement `HttpProblemException` since 1.3.0 and no longer end up as a 500.
+- **Your own subscriber** (default priority is fine) — it sees the exception first. Set a response and the bundle's listener is never called; set none and the bundle answers.
+
+Client errors carry the marker interface `Leads\Core\Exception\ClientError`. For these the bundle configures the application on its own, no project config needed:
+
+- **Logs** — `framework.exceptions` gets `ClientError: { log_level: debug }`, so Symfony's "Uncaught PHP Exception" record is written at `debug` instead of `critical`/`error`.
+- **Sentry** (`sentry/sentry-symfony`) — `sentry.options.before_send` is set to `Leads\Core\Sentry\ClientErrorFilter`, which drops `ClientError`s captured **automatically** (the Sentry `kernel.exception` listener). An explicit call still goes through, so a subscriber decides for itself:
+
+```php
+use Leads\Core\Exception\EntityNotFoundException;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpKernel\Event\ExceptionEvent;
+use Symfony\Component\HttpKernel\KernelEvents;
+
+#[AsEventListener(event: KernelEvents::EXCEPTION)]
+final class EntityNotFoundListener
+{
+    public function __invoke(ExceptionEvent $event): void
+    {
+        $exception = $event->getThrowable();
+
+        if (!$exception instanceof EntityNotFoundException) {
+            return;
+        }
+
+        \Sentry\captureException($exception);                           // optional: report it anyway
+        $event->setResponse(new JsonResponse(['error' => 'gone'], 404));  // optional: your own response
+    }
+}
+```
+
+Both settings are prepended, so project config wins. Two consequences:
+
+- If the project defines its own `sentry.options.before_send`, it **replaces** the bundle's filter. Call the filter from your callback to keep the behaviour: `return ($this->clientErrorFilter)($event, $hint) === null ? null : $event;` (inject `Leads\Core\Sentry\ClientErrorFilter`).
+- A Monolog handler that forwards to Sentry is not affected by the filter; it stays quiet only because the record is `debug`.
+
+To give a project exception the same treatment, implement `ClientError` on it (and `HttpProblemException` if it should get the problem+json response). An `HttpProblemException` **without** the marker — e.g. a 503 — is logged as `critical` and reported to Sentry as any other server error.
+
 The component is extensible from the consuming project: implement `Leads\Core\Payload\Cast\ValueCaster` or `Leads\Core\Payload\Source\ValueSource` in your application and autoconfiguration tags it (`leads_core.payload.caster` / `leads_core.payload.source`) — no configuration needed.
 
 You can also call the mapper directly instead of using the resolver: inject `Leads\Core\Payload\PayloadMapper` and call `map(MyRequest::class, $request)`.

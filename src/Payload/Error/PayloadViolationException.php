@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Leads\Core\Payload\Error;
 
+use Leads\Core\Exception\ClientError;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Граница 400/422 зафиксирована в ADR: 400 — не разобрали (кастеры),
- * 422 — разобрали, но правило не выполнено (валидатор).
- * Временно отключено: валидатор тоже отдаёт 400 (совместимость с потребителями).
+ * 422 — разобрали, но правило не выполнено (валидатор). Включено с 1.3.0.
  */
-final class PayloadViolationException extends \RuntimeException implements HttpProblemException
+final class PayloadViolationException extends \RuntimeException implements HttpProblemException, ClientError
 {
     private function __construct(
         private readonly ViolationList $violations,
@@ -27,7 +27,7 @@ final class PayloadViolationException extends \RuntimeException implements HttpP
 
     public static function fromValidator(ViolationList $violations): self
     {
-        return new self($violations, Response::HTTP_BAD_REQUEST);
+        return new self($violations, Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 
     public function getStatusCode(): int

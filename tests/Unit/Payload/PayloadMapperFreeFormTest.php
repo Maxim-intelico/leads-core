@@ -72,7 +72,7 @@ final class PayloadMapperFreeFormTest extends TestCase
             $this->map(['options' => ['a' => 1, 'b' => 2, 'c' => 3, 'd' => 4, 'e' => 5, 'f' => 6]]);
         } catch (PayloadViolationException $payloadViolationException) {
             $violation = $payloadViolationException->getViolations()->all()[0];
-            $this->assertSame(Response::HTTP_BAD_REQUEST, $payloadViolationException->getStatusCode());
+            $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $payloadViolationException->getStatusCode());
             $this->assertSame('body/options', $violation->pointer);
 
             return;

@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Leads\Core\Payload\Error;
 
+use Leads\Core\Exception\ClientError;
 use Symfony\Component\HttpFoundation\Response;
 
-final class PayloadTooLargeException extends \RuntimeException implements HttpProblemException
+final class PayloadTooLargeException extends \RuntimeException implements HttpProblemException, ClientError
 {
     public function __construct(
         private readonly int $maxBodyBytes,

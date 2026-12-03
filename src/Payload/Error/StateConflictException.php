@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Leads\Core\Payload\Error;
 
+use Leads\Core\Exception\ClientError;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -11,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
  * валидации ('body/email') — фронт кладёт сообщение под то же поле формы.
  * Бросается доменными адаптерами при переводе роутов; листенер умеет с первого дня.
  */
-final class StateConflictException extends \RuntimeException implements HttpProblemException
+final class StateConflictException extends \RuntimeException implements HttpProblemException, ClientError
 {
     public function __construct(
         private readonly string $pointer,
